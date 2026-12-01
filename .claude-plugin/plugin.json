@@ -1,0 +1,11 @@
+{
+  "name": "session-manager",
+  "version": "1.0.0",
+  "description": "Band above the prompt: session metrics (turns, speed, cost, context, prompt cache countdown) and a keep-warm picto.",
+  "types": "./types/index.d.ts",
+  "license": "MIT",
+  "author": {
+    "name": "TristanEvano",
+    "url": "https://github.com/TristanEvano"
+  }
+}
