@@ -23,6 +23,7 @@ import {
 import type { KeepwarmView, Turn } from './metrics'
 
 const TICK_MS = 1_000
+const PLUGIN = 'session-manager'
 
 export const turn = atom({ plugin: 'session-manager', key: 'turn' } as const, emptyTurn())
 // When the band was last drawn: the render reads it instead of the clock.
@@ -255,4 +256,11 @@ export const register: Register = on => {
     }
     return drawBand($, e)
   })
+
+  // The session's row leads the band, whatever order the mods loaded in.
+  on('ui.render', { component: 'AbovePromptList' }, async ($, e, next) => {
+    const mine = e.props.rows.filter(row => row.plugin === PLUGIN)
+    const others = e.props.rows.filter(row => row.plugin !== PLUGIN)
+    return next({ ...e, props: { ...e.props, rows: [...mine, ...others] } })
+  }).catch(($, e, next) => next(e))
 }

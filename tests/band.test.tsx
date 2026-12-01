@@ -218,3 +218,26 @@ test('the context fill is orange from 70 %', async ($, on) => {
   expect((await ui.find({ type: 'Text', text: /75 %/ }))?.props.color).toBe('warning')
   await ui.unmount()
 })
+
+test('the session row leads the band, whatever the load order', async ($, on) => {
+  mock.clock(on, { now: 0 })
+  on('session.usage', () => ({ value: usage(1) }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  let order: string[] = []
+  on('ui.render', { component: 'AbovePromptList' }, ($, e) => {
+    order = e.props.rows.map(row => row.plugin)
+    const { Box } = $.ui.resolve(e)
+    return <Box />
+  })
+  await $.session.start({ cwd: '/home/dev/app', surface: null, isInteractive: true })
+  const row = (plugin: string) => ({ plugin, tree: { type: 'Box', props: {}, children: [] } })
+  const ui = await $.ui.mount({
+    plugin: 'session-manager',
+    component: 'AbovePromptList',
+    requestId: 'list',
+    surface: 'desktop',
+    props: { ...BAND.props, rows: [row('docker-wrapper'), row('other'), row('session-manager')] },
+  } as never)
+  expect(order).toEqual(['session-manager', 'docker-wrapper', 'other'])
+  await ui.unmount()
+})
