@@ -3,7 +3,7 @@
 Mod Claude Code : une ligne au-dessus du prompt avec les chiffres de la session (tours, vitesse, coût, contexte) et le
 temps qui reste avant que le cache du prompt expire, plus un picto pour piloter le keep-warm de cache-tax.
 
-![session-manager : un tour, le cache qui passe en orange, le keep-warm activé depuis sa liste, le contexte qui passe en orange, avec des données fictives](assets/session-manager.gif)
+![session-manager : un tour, le cache qui passe en orange, le keep-warm activé depuis sa liste, le contexte qui passe en orange, puis le bouton 🧭 qui ouvre le panneau routine, avec des données fictives](assets/session-manager.gif)
 
 Exemple, trois blocs répartis sur toute la largeur du bandeau (activité, cache, contexte) :
 
