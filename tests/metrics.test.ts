@@ -46,7 +46,7 @@ test('cache text and tone', () => {
   expect(cacheText(45_000, false)).toBe('⏳ 45 s')
   expect(cacheText(400, false)).toBe('⏳ 1 s')
   expect(cacheText(0, false)).toBe('❄ froid')
-  expect(cacheText(0, true)).toBe('⏳ maintenu')
+  expect(cacheText(0, true)).toBe(null)
   expect(cacheTone(25 * 60_000, false)).toBe('normal')
   expect(cacheTone(15 * 60_000, false)).toBe('warning')
   expect(cacheTone(5 * 60_000, false)).toBe('error')
@@ -98,7 +98,7 @@ test('the drawing time moves by the minute, by the second in the cache last minu
   expect(shouldAdvance(CACHE_TTL_MS + 1_000, CACHE_TTL_MS + 2_000, answer, false)).toBe(false)
   // Drawn 500 ms before expiry: the next tick redraws it cold.
   expect(shouldAdvance(CACHE_TTL_MS - 500, CACHE_TTL_MS + 700, answer, false)).toBe(true)
-  // Kept warm, the last minute reads maintenu: by the minute only.
+  // Kept warm, the cache is not shown: by the minute only.
   expect(shouldAdvance(CACHE_TTL_MS - 30_000, CACHE_TTL_MS - 29_000, answer, true)).toBe(false)
   expect(shouldAdvance(CACHE_TTL_MS - 30_000, CACHE_TTL_MS + 30_000, answer, true)).toBe(true)
 })

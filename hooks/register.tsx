@@ -33,6 +33,8 @@ export const isHidden = atom({ plugin: 'session-manager', key: 'isHidden' } as c
 export const keepwarm = atom({ plugin: 'session-manager', key: 'keepwarm' } as const, null)
 // Whether the routine mod lends its pane toggle: the 🧭 button shows only then.
 export const hasRoutine = atom({ plugin: 'session-manager', key: 'hasRoutine' } as const, false)
+// Whether the ez-flow mod is installed (it lends `$.ezflow`): the 🚢 button shows only then.
+export const hasEzflow = atom({ plugin: 'session-manager', key: 'hasEzflow' } as const, false)
 
 const TONE_COLOR = { normal: undefined, warning: 'warning', error: 'error' } as const
 
@@ -131,6 +133,29 @@ async function detectRoutine($: EngineInterface): Promise<void> {
   await update($, hasRoutine, () => isThere)
 }
 
+// True when the ez-flow mod is installed and lends `$.ezflow`.
+async function detectEzflow($: EngineInterface): Promise<void> {
+  let isThere = false
+  try {
+    // Absent noun: the call throws, caught below.
+    await $.ezflow!.isPaneShown()
+    isThere = true
+  } catch {
+    isThere = false
+  }
+  await update($, hasEzflow, () => isThere)
+}
+
+// Closes ez-flow's pane when shown, else opens it through /ez-flow, which fills it with the saved run.
+async function toggleEzflow($: EngineInterface): Promise<void> {
+  try {
+    if (await $.ezflow!.isPaneShown()) await $.ezflow!.closePane()
+    else await $.command.run({ command: 'ez-flow' })
+  } catch {
+    $.ui.toast('ez-flow : le panneau n\'a pas pu s\'ouvrir')
+  }
+}
+
 async function toggleRoutine($: EngineInterface): Promise<void> {
   try {
     await $.routine!.togglePane()
@@ -197,6 +222,7 @@ export async function drawBand($: EngineInterface, e: RenderInput<'AbovePrompt'>
   const cost = costParts(current, usage.cost?.usd, parts.turnCost)
   const view = await read($, keepwarm)
   const withRoutine = await read($, hasRoutine)
+  const withEzflow = await read($, hasEzflow)
   const keptWarm = isKeptWarm(view)
   const cache = cacheText(left, keptWarm)
   const percent = usage.context.percent
@@ -238,6 +264,12 @@ export async function drawBand($: EngineInterface, e: RenderInput<'AbovePrompt'>
         </Button>
       )}
       {withRoutine && <Text>{'  '}</Text>}
+      {withEzflow && (
+        <Button key="ezflow" plain label="Ouvrir ou fermer le panneau ez-flow" onPress={() => void toggleEzflow($)}>
+          <Text>🚢</Text>
+        </Button>
+      )}
+      {withEzflow && <Text>{'  '}</Text>}
       <Button key="hide" plain dimColor label="Masquer le bandeau" onPress={() => update($, isHidden, () => true)}>
         <Text>×</Text>
       </Button>
@@ -259,6 +291,7 @@ export const register: Register = on => {
     await startCount($).catch(() => undefined)
     await refreshKeepwarm($).catch(() => undefined)
     await detectRoutine($).catch(() => undefined)
+    await detectEzflow($).catch(() => undefined)
     const state: TickState = { keepwarmAt: await $.clock.now() }
     // The only periodic redraw: drawnAt moves by the minute, by the second in the cache's last minute.
     $.clock.every(TICK_MS, () => void tick($, state).catch(() => undefined))

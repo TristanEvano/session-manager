@@ -8,7 +8,7 @@ temps qui reste avant que le cache du prompt expire, plus un picto pour piloter 
 Exemple, trois blocs répartis sur toute la largeur du bandeau (activité, cache, contexte) :
 
 ```
-Tour 12  ·  🚀 48 tok/s  ·  💰 $0.21 │ $3.40     ┃     ⏳ 42 min  🔥 2 h 15 ⌄     ┃     ▰▰▰▱▱▱ 47 %   🧭  ×
+Tour 12  ·  🚀 48 tok/s  ·  💰 $0.21 │ $3.40     ┃     ⏳ 42 min  🔥 2 h 15 ⌄     ┃     ▰▰▰▱▱▱ 47 %   🧭  🚢  ×
 ```
 
 ## Le bandeau
@@ -22,11 +22,12 @@ Tour 12  ·  🚀 48 tok/s  ·  💰 $0.21 │ $3.40     ┃     ⏳ 42 min  �
 | Keep-warm | `🔥 2 h 15` | état du keep-warm de cache-tax, et sa liste de choix (ci-dessous) |
 | Contexte | `▰▰▰▱▱▱ 47 %` | part de la fenêtre de contexte utilisée ; orange dès 70 %, rouge dès 85 %, avant la compaction automatique |
 | Routine | `🧭` | ouvre ou ferme le panneau du mod [routine](https://github.com/TristanEvano/routine) ; présent seulement si routine est installé |
+| ez-flow | `🚢` | ouvre ou ferme le panneau du mod [ez-flow](https://github.com/TristanEvano/ez-flow) ; présent seulement si ez-flow est installé |
 | `×` | | masque le bandeau jusqu'au redémarrage de Claude Code |
 
 Le cache passe en orange sous 20 minutes et en rouge sous 10 minutes. Sa dernière minute se décompte à la seconde
-(`⏳ 45 s`), puis il affiche `❄ froid`. Quand le keep-warm le garde chaud, il affiche `⏳ maintenu`, sans couleur et
-sans décompte à la seconde.
+(`⏳ 45 s`), puis il affiche `❄ froid`. Quand le keep-warm le garde chaud, le décompte disparaît : le picto du
+keep-warm suffit.
 
 Le bandeau se rafraîchit à chaque réponse et toutes les minutes, à la seconde pendant la dernière minute du cache. Les
 tours des sous-agents ne comptent ni comme tours, ni pour la vitesse, ni pour le cache. Un tour interrompu ou en erreur,
@@ -65,6 +66,12 @@ Sans cache-tax, le picto n'apparaît pas ; le reste du bandeau s'affiche.
 
 Avec le mod [routine](https://github.com/TristanEvano/routine) 1.9.0 ou plus récent, un `🧭` s'affiche avant le `×` :
 il ouvre le panneau routine, ou le ferme quand il est affiché. Sans routine, le bouton n'apparaît pas.
+
+## Le bouton ez-flow
+
+Avec le mod [ez-flow](https://github.com/TristanEvano/ez-flow) 1.1.0 ou plus récent, un `🚢` s'affiche avant le `×` :
+il ouvre le panneau ez-flow (comme `/ez-flow`, avec le parcours en cours), ou le ferme quand il est affiché. Sans
+ez-flow, le bouton n'apparaît pas.
 
 ## Prérequis
 

@@ -111,7 +111,7 @@ test('an open window shows its time and the list runs /keepwarm', { plugins: [OP
 })
 
 // clock.set runs every one-second tick on the way: longer than the default 5 s.
-test('a warm cache kept by keep-warm reads maintenu', { plugins: [OPEN_TAX], timeoutMs: 20_000 }, async ($, on) => {
+test('a warm cache kept by keep-warm shows no countdown', { plugins: [OPEN_TAX], timeoutMs: 20_000 }, async ($, on) => {
   const clock = mock.clock(on, { now: 0 })
   on('session.usage', () => ({ value: USAGE }))
   on('turn.complete', (_, e) => ({ text: e.answer }))
@@ -120,9 +120,8 @@ test('a warm cache kept by keep-warm reads maintenu', { plugins: [OPEN_TAX], tim
   const ui = await $.ui.mount(BAND)
   await $.turn.complete(TURN)
   await clock.set(55 * 60_000)
-  const cache = await ui.find({ type: 'Text', text: /⏳/ })
-  expect(cache?.text).toBe('⏳ maintenu')
-  expect(cache?.props.color).toBe(undefined)
+  expect(await ui.find({ type: 'Text', text: /⏳|maintenu/ })).toBe(undefined)
+  expect(await ui.find({ type: 'Select', key: 'keepwarm' })).not.toBe(undefined)
   await ui.unmount()
 })
 

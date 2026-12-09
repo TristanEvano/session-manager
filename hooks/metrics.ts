@@ -70,8 +70,9 @@ export function cacheText(leftMs: number | null, isKeptWarm: boolean): string | 
   if (leftMs === null) {
     return null
   }
+  // Kept warm: the keep-warm picto says it, no countdown.
   if (isKeptWarm) {
-    return '⏳ maintenu'
+    return null
   }
   if (leftMs <= 0) {
     return '❄ froid'
@@ -145,7 +146,7 @@ export function shouldAdvance(drawnAt: number, now: number, lastAnswerAt: number
   if (elapsed >= MINUTE_MS) {
     return true
   }
-  // Kept warm, the last minute reads maintenu: nothing to count down.
+  // Kept warm, the cache is not shown: nothing to count down.
   if (keptWarm) {
     return false
   }
