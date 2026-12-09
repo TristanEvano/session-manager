@@ -8,7 +8,7 @@ temps qui reste avant que le cache du prompt expire, plus un picto pour piloter 
 Exemple, trois blocs répartis sur toute la largeur du bandeau (activité, cache, contexte) :
 
 ```
-Tour 12  ·  🚀 48 tok/s  ·  💰 $0.21 │ $3.40     ┃     ⏳ 42 min  🔥 2 h 15 ⌄     ┃     ▰▰▰▱▱▱ 47 %   ×
+Tour 12  ·  🚀 48 tok/s  ·  💰 $0.21 │ $3.40     ┃     ⏳ 42 min  🔥 2 h 15 ⌄     ┃     ▰▰▰▱▱▱ 47 %   🧭  ×
 ```
 
 ## Le bandeau
@@ -21,6 +21,7 @@ Tour 12  ·  🚀 48 tok/s  ·  💰 $0.21 │ $3.40     ┃     ⏳ 42 min  �
 | Cache | `⏳ 42 min` | temps restant avant l'expiration du cache du prompt (une heure après la dernière réponse) |
 | Keep-warm | `🔥 2 h 15` | état du keep-warm de cache-tax, et sa liste de choix (ci-dessous) |
 | Contexte | `▰▰▰▱▱▱ 47 %` | part de la fenêtre de contexte utilisée ; orange dès 70 %, rouge dès 85 %, avant la compaction automatique |
+| Routine | `🧭` | ouvre ou ferme le panneau du mod [routine](https://github.com/TristanEvano/routine) ; présent seulement si routine est installé |
 | `×` | | masque le bandeau jusqu'au redémarrage de Claude Code |
 
 Le cache passe en orange sous 20 minutes et en rouge sous 10 minutes. Sa dernière minute se décompte à la seconde
@@ -59,6 +60,11 @@ Le choix lance la commande `/keepwarm` de cache-tax. « Désactivé » et « Tou
 pas seulement sur celle du bandeau. La réponse de cache-tax (un refus, par exemple) s'affiche en notification.
 
 Sans cache-tax, le picto n'apparaît pas ; le reste du bandeau s'affiche.
+
+## Le bouton routine
+
+Avec le mod [routine](https://github.com/TristanEvano/routine) 1.9.0 ou plus récent, un `🧭` s'affiche avant le `×` :
+il ouvre le panneau routine, ou le ferme quand il est affiché. Sans routine, le bouton n'apparaît pas.
 
 ## Prérequis
 

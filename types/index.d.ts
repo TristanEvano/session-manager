@@ -17,10 +17,12 @@ export type KeepwarmView = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'session-manager': { turn: Turn; drawnAt: number; isHidden: boolean; keepwarm: KeepwarmView | null }
+    'session-manager': { turn: Turn; drawnAt: number; isHidden: boolean; keepwarm: KeepwarmView | null; hasRoutine: boolean }
   }
   // Provided by the cache-tax mod; absent when it is not installed.
   interface EngineInterface {
     cacheTax?: { status: () => Promise<KeepwarmView & Record<string, unknown>> }
+    // Provided by the routine mod; absent when it is not installed.
+    routine?: { togglePane: () => Promise<boolean>; isPaneShown: () => Promise<boolean> }
   }
 }

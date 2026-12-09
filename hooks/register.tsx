@@ -31,6 +31,8 @@ export const drawnAt = atom({ plugin: 'session-manager', key: 'drawnAt' } as con
 export const isHidden = atom({ plugin: 'session-manager', key: 'isHidden' } as const, false)
 // cache-tax's status reads the clock: the render reads this copy instead.
 export const keepwarm = atom({ plugin: 'session-manager', key: 'keepwarm' } as const, null)
+// Whether the routine mod lends its pane toggle: the 🧭 button shows only then.
+export const hasRoutine = atom({ plugin: 'session-manager', key: 'hasRoutine' } as const, false)
 
 const TONE_COLOR = { normal: undefined, warning: 'warning', error: 'error' } as const
 
@@ -116,6 +118,27 @@ export async function readKeepwarm($: EngineInterface): Promise<KeepwarmView | n
   }
 }
 
+// True when the routine mod is installed and lends `$.routine.togglePane`.
+async function detectRoutine($: EngineInterface): Promise<void> {
+  let isThere = false
+  try {
+    // Absent noun: the call throws, caught below. The loader refuses `$.routine?.`.
+    await $.routine!.isPaneShown()
+    isThere = true
+  } catch {
+    isThere = false
+  }
+  await update($, hasRoutine, () => isThere)
+}
+
+async function toggleRoutine($: EngineInterface): Promise<void> {
+  try {
+    await $.routine!.togglePane()
+  } catch {
+    $.ui.toast('routine : le panneau n\'a pas pu s\'ouvrir')
+  }
+}
+
 // First line of a command's output, without escape sequences or control characters.
 function firstLine(text: string): string {
   const line = text.replace(/\u001b\[[0-9;?]*[A-Za-z]/g, '').split(/\r?\n/)[0] ?? ''
@@ -173,6 +196,7 @@ export async function drawBand($: EngineInterface, e: RenderInput<'AbovePrompt'>
   const speed = parts.speed && current.tokensPerSecond !== null ? `🚀 ${current.tokensPerSecond} tok/s` : null
   const cost = costParts(current, usage.cost?.usd, parts.turnCost)
   const view = await read($, keepwarm)
+  const withRoutine = await read($, hasRoutine)
   const keptWarm = isKeptWarm(view)
   const cache = cacheText(left, keptWarm)
   const percent = usage.context.percent
@@ -208,6 +232,12 @@ export async function drawBand($: EngineInterface, e: RenderInput<'AbovePrompt'>
         <Text color={TONE_COLOR[contextTone(percent)]}>{`${contextBar(percent)} ${Math.round(percent)} %`}</Text>
       )}
       {percent !== undefined && <Text>{'   '}</Text>}
+      {withRoutine && (
+        <Button key="routine" plain label="Ouvrir ou fermer le panneau routine" onPress={() => void toggleRoutine($)}>
+          <Text>🧭</Text>
+        </Button>
+      )}
+      {withRoutine && <Text>{'  '}</Text>}
       <Button key="hide" plain dimColor label="Masquer le bandeau" onPress={() => update($, isHidden, () => true)}>
         <Text>×</Text>
       </Button>
@@ -228,6 +258,7 @@ export const register: Register = on => {
     await startCost($).catch(() => undefined)
     await startCount($).catch(() => undefined)
     await refreshKeepwarm($).catch(() => undefined)
+    await detectRoutine($).catch(() => undefined)
     const state: TickState = { keepwarmAt: await $.clock.now() }
     // The only periodic redraw: drawnAt moves by the minute, by the second in the cache's last minute.
     $.clock.every(TICK_MS, () => void tick($, state).catch(() => undefined))
